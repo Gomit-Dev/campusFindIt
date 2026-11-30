@@ -1,0 +1,40 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================
+    // 1. Reported Items Collection (/items)
+    // ==========================================
+    match /items/{itemId} {
+      // Any authenticated user can read lost & found campus reports
+      allow read: if request.auth != null;
+
+      // Any authenticated user can create a new lost/found report
+      allow create: if request.auth != null;
+
+      // Users can UPDATE or DELETE their own item reports
+      // (Matches either Firebase UID or User Email for complete safety)
+      allow update, delete: if request.auth != null && (
+        request.auth.uid == resource.data.userId ||
+        (request.auth.token.email != null && resource.data.userEmail != null &&
+         request.auth.token.email.lower() == resource.data.userEmail.lower())
+      );
+    }
+
+    // ==========================================
+    // 2. User Profiles Collection (/users)
+    // ==========================================
+    match /users/{userId} {
+      // Authenticated users can read user profile info
+      allow read: if request.auth != null;
+
+      // Users can create, update, or delete their own profile
+      allow create, update, delete: if request.auth != null && (
+        request.auth.uid == userId ||
+        (request.auth.token.email != null && resource.data.email != null &&
+         request.auth.token.email.lower() == resource.data.email.lower())
+      );
+    }
+  }
+}

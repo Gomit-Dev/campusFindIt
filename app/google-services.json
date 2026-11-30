@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1072680872788",
+    "project_id": "campusfindit-6f74f",
+    "storage_bucket": "campusfindit-6f74f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1072680872788:android:c16a152cd70a96142cb6c1",
+        "android_client_info": {
+          "package_name": "com.example.campusfindit"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1072680872788-5dh0473k1b77p20jpge6ejr0c45h4f86.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyChiecwWq_EVJAR0NrgoqN9c3vZWvrVHxA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1072680872788-5dh0473k1b77p20jpge6ejr0c45h4f86.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
