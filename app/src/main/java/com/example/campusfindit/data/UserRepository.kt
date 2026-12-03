@@ -95,6 +95,7 @@ object UserRepository {
             "fullName" to profile.fullName,
             "regNo" to profile.regNo,
             "email" to profile.email,
+            "phoneNumber" to profile.phoneNumber,
             "profileImageUrl" to profile.profileImageUrl,
             "profileImageBase64" to profile.profileImageBase64
         )
@@ -128,6 +129,7 @@ object UserRepository {
                     val fullName = document.getString("fullName") ?: ""
                     val regNo = document.getString("regNo") ?: ""
                     val email = document.getString("email") ?: fallbackEmail
+                    val phoneNumber = document.getString("phoneNumber") ?: ""
                     val profileImageUrl = document.getString("profileImageUrl")
                     val profileImageBase64 = document.getString("profileImageBase64")
 
@@ -136,6 +138,7 @@ object UserRepository {
                             fullName = fullName,
                             regNo = regNo,
                             email = email,
+                            phoneNumber = phoneNumber,
                             profileImageUrl = profileImageUrl,
                             profileImageBase64 = profileImageBase64
                         )
@@ -148,7 +151,8 @@ object UserRepository {
                         UserProfile(
                             fullName = nameFromAuth,
                             regNo = "",
-                            email = emailFromAuth
+                            email = emailFromAuth,
+                            phoneNumber = ""
                         )
                     )
                 }
@@ -161,7 +165,8 @@ object UserRepository {
                     UserProfile(
                         fullName = nameFromAuth,
                         regNo = "",
-                        email = emailFromAuth
+                        email = emailFromAuth,
+                        phoneNumber = ""
                     )
                 )
             }

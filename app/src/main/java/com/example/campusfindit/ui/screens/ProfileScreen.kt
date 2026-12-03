@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -82,6 +83,7 @@ fun ProfileScreen(
 
     var editableName by remember { mutableStateOf(userProfile.fullName) }
     var editableRegNo by remember { mutableStateOf(userProfile.regNo) }
+    var editablePhone by remember { mutableStateOf(userProfile.phoneNumber) }
 
     var regNoError by remember { mutableStateOf<String?>(null) }
     var nameError by remember { mutableStateOf<String?>(null) }
@@ -153,7 +155,8 @@ fun ProfileScreen(
         if (isValid) {
             val updatedProfile = userProfile.copy(
                 fullName = editableName.trim(),
-                regNo = editableRegNo.trim()
+                regNo = editableRegNo.trim(),
+                phoneNumber = editablePhone.trim()
             )
             onUpdateProfile(updatedProfile)
 
@@ -358,6 +361,7 @@ fun ProfileScreen(
                             onClick = {
                                 editableName = userProfile.fullName
                                 editableRegNo = userProfile.regNo
+                                editablePhone = userProfile.phoneNumber
                                 nameError = null
                                 regNoError = null
                                 isEditing = true
@@ -425,6 +429,26 @@ fun ProfileScreen(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Next
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // 3. Phone Number (Editable)
+                    OutlinedTextField(
+                        value = editablePhone,
+                        onValueChange = { editablePhone = it },
+                        label = { Text("Phone Number (Editable)") },
+                        placeholder = { Text("e.g. +1234567890 or 9876543210") },
+                        leadingIcon = {
+                            Icon(Icons.Default.Phone, contentDescription = null)
+                        },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Phone,
                             imeAction = ImeAction.Done
                         ),
                         shape = RoundedCornerShape(12.dp),
@@ -433,7 +457,7 @@ fun ProfileScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // 3. Email (Unchangeable)
+                    // 4. Email (Unchangeable)
                     OutlinedTextField(
                         value = userProfile.email,
                         onValueChange = { },
@@ -468,7 +492,7 @@ fun ProfileScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // 4. Password (Unchangeable)
+                    // 5. Password (Unchangeable)
                     OutlinedTextField(
                         value = userProfile.passwordMasked,
                         onValueChange = { },
@@ -540,6 +564,15 @@ fun ProfileScreen(
                         icon = Icons.Default.Badge,
                         label = "Registration Number",
                         value = userProfile.regNo,
+                        isEditable = true
+                    )
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    ProfileDetailItem(
+                        icon = Icons.Default.Phone,
+                        label = "Phone Number",
+                        value = userProfile.phoneNumber.ifBlank { "Not Set" },
                         isEditable = true
                     )
 

@@ -66,11 +66,13 @@ import com.example.campusfindit.data.ItemRepository
 import com.example.campusfindit.data.ReportedItem
 import com.example.campusfindit.data.UserProfile
 import com.example.campusfindit.navigation.BottomTab
+import com.example.campusfindit.ui.components.ItemDetailModal
 
 @Composable
 fun HomeScreen(
     userProfile: UserProfile = UserProfile(),
-    onNavigateToTab: (BottomTab) -> Unit = {}
+    onNavigateToTab: (BottomTab) -> Unit = {},
+    onOpenChat: ((userId: String, userName: String, userPhone: String, itemId: String, itemTitle: String) -> Unit)? = null
 ) {
     val context = LocalContext.current
     var recentItems by remember { mutableStateOf<List<ReportedItem>>(emptyList()) }
@@ -106,6 +108,7 @@ fun HomeScreen(
     if (selectedItemForDetail != null) {
         ItemDetailModal(
             item = selectedItemForDetail!!,
+            onOpenChat = onOpenChat,
             onDismiss = { selectedItemForDetail = null }
         )
     }

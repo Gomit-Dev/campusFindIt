@@ -6,6 +6,7 @@ data class ReportedItem(
     val userName: String = "",
     val userEmail: String = "",
     val userRegNo: String = "",
+    val userPhoneNumber: String = "",
     val type: String = "LOST", // "LOST" or "FOUND"
     val title: String = "",
     val itemType: String = "", // Category e.g. Electronics, Cards/ID, Keys, etc.

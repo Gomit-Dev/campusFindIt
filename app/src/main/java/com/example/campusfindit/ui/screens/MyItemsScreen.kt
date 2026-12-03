@@ -64,13 +64,17 @@ import androidx.compose.ui.unit.sp
 import com.example.campusfindit.data.ItemRepository
 import com.example.campusfindit.data.ReportedItem
 import com.example.campusfindit.data.UserProfile
+import com.example.campusfindit.ui.components.FilterTabButton
+import com.example.campusfindit.ui.components.ItemDetailModal
+import com.example.campusfindit.ui.components.formatTimeAgo
 import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun MyItemsScreen(
     userProfile: UserProfile = UserProfile(),
     onNavigateToReport: () -> Unit = {},
-    onNavigateToAiMatch: ((ReportedItem?) -> Unit)? = null
+    onNavigateToAiMatch: ((ReportedItem?) -> Unit)? = null,
+    onOpenChat: ((userId: String, userName: String, userPhone: String, itemId: String, itemTitle: String) -> Unit)? = null
 ) {
     val currentUser = FirebaseAuth.getInstance().currentUser
     val uid = currentUser?.uid ?: ""
@@ -162,6 +166,7 @@ fun MyItemsScreen(
     if (selectedItemForDetail != null) {
         ItemDetailModal(
             item = selectedItemForDetail!!,
+            onOpenChat = onOpenChat,
             onDismiss = { selectedItemForDetail = null }
         )
     }

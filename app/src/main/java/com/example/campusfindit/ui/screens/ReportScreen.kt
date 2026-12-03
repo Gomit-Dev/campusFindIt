@@ -165,6 +165,7 @@ fun ReportScreen(
             userName = name,
             userEmail = email,
             userRegNo = regNo,
+            userPhoneNumber = userProfile.phoneNumber,
             type = reportType,
             title = itemTitle.trim(),
             itemType = selectedCategory,

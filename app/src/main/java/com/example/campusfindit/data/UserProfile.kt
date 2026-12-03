@@ -6,6 +6,7 @@ data class UserProfile(
     val fullName: String = "",
     val regNo: String = "",
     val email: String = "",
+    val phoneNumber: String = "",
     val passwordMasked: String = "••••••••",
     val profileImageUri: Uri? = null,
     val profileImageUrl: String? = null,

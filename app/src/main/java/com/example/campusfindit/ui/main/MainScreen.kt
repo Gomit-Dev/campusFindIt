@@ -1,14 +1,15 @@
 package com.example.campusfindit.ui.main
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Badge
@@ -34,8 +35,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.campusfindit.data.UserProfile
 import com.example.campusfindit.navigation.BottomTab
-import com.example.campusfindit.ui.components.NotificationDialog
 import com.example.campusfindit.ui.screens.BrowseScreen
+import com.example.campusfindit.ui.screens.ChatScreen
 import com.example.campusfindit.ui.screens.HomeScreen
 import com.example.campusfindit.ui.screens.MyItemsScreen
 import com.example.campusfindit.ui.screens.ProfileScreen
@@ -49,46 +50,64 @@ fun MainScreen(
     onLogout: () -> Unit
 ) {
     var selectedTab by remember { mutableStateOf(BottomTab.HOME) }
-    var showNotificationsDialog by remember { mutableStateOf(false) }
+    var isChatActive by remember { mutableStateOf(false) }
 
-    if (showNotificationsDialog) {
-        NotificationDialog(
-            onDismiss = { showNotificationsDialog = false }
-        )
+    var targetChatUserId by remember { mutableStateOf<String?>(null) }
+    var targetChatUserName by remember { mutableStateOf<String?>(null) }
+    var targetChatUserPhone by remember { mutableStateOf<String?>(null) }
+    var targetChatItemId by remember { mutableStateOf<String?>(null) }
+    var targetChatItemTitle by remember { mutableStateOf<String?>(null) }
+
+    fun openChatWithUser(
+        userId: String,
+        userName: String,
+        userPhone: String = "",
+        itemId: String = "",
+        itemTitle: String = ""
+    ) {
+        targetChatUserId = userId
+        targetChatUserName = userName
+        targetChatUserPhone = userPhone
+        targetChatItemId = itemId
+        targetChatItemTitle = itemTitle
+        isChatActive = true
     }
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = selectedTab.title,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                },
-                actions = {
-                    IconButton(onClick = { showNotificationsDialog = true }) {
-                        BadgedBox(
-                            badge = {
-                                Badge(
-                                    containerColor = MaterialTheme.colorScheme.secondary,
-                                    modifier = Modifier.size(8.dp)
+            if (!isChatActive) {
+                CenterAlignedTopAppBar(
+                    title = {
+                        Text(
+                            text = selectedTab.title,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    },
+                    actions = {
+                        // Chat Icon replacing Notification Bell in Top App Bar
+                        IconButton(onClick = { isChatActive = true }) {
+                            BadgedBox(
+                                badge = {
+                                    Badge(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(8.dp)
+                                    )
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.Chat,
+                                    contentDescription = "Open Chat",
+                                    tint = MaterialTheme.colorScheme.onSurface
                                 )
                             }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Notifications,
-                                contentDescription = "Notifications",
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
                         }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
                 )
-            )
+            }
         },
         bottomBar = {
             NavigationBar(
@@ -96,7 +115,7 @@ fun MainScreen(
                 tonalElevation = 8.dp
             ) {
                 BottomTab.entries.forEach { tab ->
-                    val isSelected = selectedTab == tab
+                    val isSelected = !isChatActive && selectedTab == tab
                     val icon = when (tab) {
                         BottomTab.HOME -> Icons.Default.Home
                         BottomTab.BROWSE -> Icons.Default.Search
@@ -107,7 +126,10 @@ fun MainScreen(
 
                     NavigationBarItem(
                         selected = isSelected,
-                        onClick = { selectedTab = tab },
+                        onClick = {
+                            isChatActive = false
+                            selectedTab = tab
+                        },
                         icon = {
                             Icon(
                                 imageVector = icon,
@@ -135,24 +157,47 @@ fun MainScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(if (isChatActive) PaddingValues(bottom = innerPadding.calculateBottomPadding()) else innerPadding)
         ) {
-            when (selectedTab) {
-                BottomTab.HOME -> HomeScreen(
+            if (isChatActive) {
+                ChatScreen(
                     userProfile = userProfile,
-                    onNavigateToTab = { selectedTab = it }
+                    targetUserId = targetChatUserId,
+                    targetUserName = targetChatUserName,
+                    targetUserPhone = targetChatUserPhone,
+                    targetItemId = targetChatItemId,
+                    targetItemTitle = targetChatItemTitle,
+                    onBackToList = {
+                        targetChatUserId = null
+                        targetChatUserName = null
+                        targetChatUserPhone = null
+                        targetChatItemId = null
+                        targetChatItemTitle = null
+                        isChatActive = false
+                    }
                 )
-                BottomTab.BROWSE -> BrowseScreen()
-                BottomTab.REPORT -> ReportScreen(userProfile = userProfile)
-                BottomTab.MY_ITEMS -> MyItemsScreen(
-                    userProfile = userProfile,
-                    onNavigateToReport = { selectedTab = BottomTab.REPORT }
-                )
-                BottomTab.PROFILE -> ProfileScreen(
-                    userProfile = userProfile,
-                    onUpdateProfile = onUpdateProfile,
-                    onLogout = onLogout
-                )
+            } else {
+                when (selectedTab) {
+                    BottomTab.HOME -> HomeScreen(
+                        userProfile = userProfile,
+                        onNavigateToTab = { selectedTab = it },
+                        onOpenChat = ::openChatWithUser
+                    )
+                    BottomTab.BROWSE -> BrowseScreen(
+                        onOpenChat = ::openChatWithUser
+                    )
+                    BottomTab.REPORT -> ReportScreen(userProfile = userProfile)
+                    BottomTab.MY_ITEMS -> MyItemsScreen(
+                        userProfile = userProfile,
+                        onNavigateToReport = { selectedTab = BottomTab.REPORT },
+                        onOpenChat = ::openChatWithUser
+                    )
+                    BottomTab.PROFILE -> ProfileScreen(
+                        userProfile = userProfile,
+                        onUpdateProfile = onUpdateProfile,
+                        onLogout = onLogout
+                    )
+                }
             }
         }
     }

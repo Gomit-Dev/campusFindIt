@@ -71,6 +71,7 @@ import com.example.campusfindit.data.AiMatchResult
 import com.example.campusfindit.data.ItemRepository
 import com.example.campusfindit.data.ReportedItem
 import com.example.campusfindit.data.UserProfile
+import com.example.campusfindit.ui.components.ItemDetailModal
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.delay
 
@@ -79,6 +80,7 @@ fun AiMatchScreen(
     userItems: List<ReportedItem> = emptyList(),
     userProfile: UserProfile = UserProfile(),
     initialSelectedItem: ReportedItem? = null,
+    onOpenChat: ((userId: String, userName: String, userPhone: String, itemId: String, itemTitle: String) -> Unit)? = null,
     onDismiss: (() -> Unit)? = null
 ) {
     val currentUser = FirebaseAuth.getInstance().currentUser
@@ -150,6 +152,7 @@ fun AiMatchScreen(
     if (selectedItemForDetail != null) {
         ItemDetailModal(
             item = selectedItemForDetail!!,
+            onOpenChat = onOpenChat,
             onDismiss = { selectedItemForDetail = null }
         )
     }

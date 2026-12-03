@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
@@ -67,6 +68,7 @@ fun SignUpScreen(
     var fullName by remember { mutableStateOf("") }
     var regNo by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
+    var phoneNumber by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var isPasswordVisible by remember { mutableStateOf(false) }
@@ -77,6 +79,7 @@ fun SignUpScreen(
     var fullNameError by remember { mutableStateOf<String?>(null) }
     var regNoError by remember { mutableStateOf<String?>(null) }
     var emailError by remember { mutableStateOf<String?>(null) }
+    var phoneNumberError by remember { mutableStateOf<String?>(null) }
     var passwordError by remember { mutableStateOf<String?>(null) }
     var confirmPasswordError by remember { mutableStateOf<String?>(null) }
 
@@ -106,6 +109,13 @@ fun SignUpScreen(
             emailError = null
         }
 
+        if (phoneNumber.trim().isEmpty()) {
+            phoneNumberError = "Phone Number is required"
+            isValid = false
+        } else {
+            phoneNumberError = null
+        }
+
         if (password.length < 6) {
             passwordError = "Password must be at least 6 characters"
             isValid = false
@@ -132,6 +142,7 @@ fun SignUpScreen(
                             fullName = fullName.trim(),
                             regNo = regNo.trim(),
                             email = trimmedEmail,
+                            phoneNumber = phoneNumber.trim(),
                             passwordMasked = "•".repeat(password.length.coerceAtLeast(6))
                         )
                         if (uid != null) {
@@ -349,6 +360,34 @@ fun SignUpScreen(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Next
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // Phone Number Field
+                    OutlinedTextField(
+                        value = phoneNumber,
+                        onValueChange = {
+                            phoneNumber = it
+                            phoneNumberError = null
+                        },
+                        label = { Text("Phone Number") },
+                        placeholder = { Text("e.g. +1234567890 or 9876543210") },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Phone,
+                                contentDescription = "Phone Number"
+                            )
+                        },
+                        isError = phoneNumberError != null,
+                        supportingText = phoneNumberError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Phone,
                             imeAction = ImeAction.Next
                         ),
                         shape = RoundedCornerShape(12.dp),
